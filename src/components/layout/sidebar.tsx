@@ -19,9 +19,11 @@ import {
   LayoutDashboard,
   Crosshair,
   Lock,
+  Globe,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isFormationMode, isManagerLocked } from "@/lib/app-mode";
+import { START_ACADEMIA_SITE } from "@/config/site";
 import { useAppStore, getVisibleViews } from "@/stores/app-store";
 import { AvatarDisplay } from "@/components/profile/avatar-upload";
 import { LockedNavItem } from "@/components/subscription/locked-nav-item";
@@ -254,6 +256,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
       {/* Zone utilitaire bas */}
       <div className={cn("flex flex-col gap-0.5", collapsed && "items-center")}>
+        <SiteLinkItem collapsed={collapsed} />
         <SidebarItem item={approachItem} pathname={pathname} collapsed={collapsed} />
         <SidebarItem item={settingsItem} pathname={pathname} collapsed={collapsed} />
       </div>
@@ -369,6 +372,48 @@ function SidebarItem({
       <item.icon className="h-5 w-5 flex-shrink-0" />
       <span className="truncate">{item.label}</span>
     </Link>
+  );
+}
+
+/**
+ * Bouton « Découvrir notre univers » : lien vers le site public Start Academia.
+ * Placé dans la zone utilitaire du menu latéral, donc présent sur toutes les
+ * pages (conseiller comme manager) et dans le menu mobile. Orange Start
+ * Academia fixe (indépendant du thème de l'agence) ; s'ouvre dans un nouvel
+ * onglet pour ne pas faire quitter l'outil.
+ */
+function SiteLinkItem({ collapsed }: { collapsed: boolean }) {
+  const { url, label, hint } = START_ACADEMIA_SITE;
+
+  if (collapsed) {
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={label}
+        aria-label={`${label} — ${hint}`}
+        className="group relative mb-1.5 flex h-11 w-11 items-center justify-center rounded-[var(--radius-button)] border border-[#FE5500]/40 bg-[#FE5500]/10 text-[#FE5500] transition-all duration-[var(--transition-fast)] hover:bg-[#FE5500]/20"
+      >
+        <Globe className="h-5 w-5" />
+        <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-[var(--radius-button)] bg-popover px-3 py-1.5 text-sm font-medium text-popover-foreground shadow-md opacity-0 transition-opacity duration-[var(--transition-normal)] group-hover:opacity-100 z-50 border border-border">
+          {label}
+        </span>
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={hint}
+      className="mb-1.5 flex h-10 items-center gap-2.5 rounded-[var(--radius-button)] border border-[#FE5500]/40 bg-[#FE5500]/10 px-3 text-[13px] font-semibold text-[#FE5500] transition-all duration-[var(--transition-fast)] hover:bg-[#FE5500]/20"
+    >
+      <Globe className="h-5 w-5 flex-shrink-0" />
+      <span className="truncate">{label}</span>
+    </a>
   );
 }
 
